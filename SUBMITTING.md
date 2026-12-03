@@ -43,7 +43,5 @@ replace them.
 ## Packaging
 
 ```sh
-git archive --format=zip -o path-rider.zip HEAD index.html style.css icon.svg src
+git archive --format=zip -o path-rider.zip HEAD index.html style.css editor.css icon.svg src
 ```
-
-(Add any other top-level `.css` files the page links to.)

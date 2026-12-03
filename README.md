@@ -22,6 +22,10 @@ much more to do.
 - **Orb Rush:** 60 seconds to grab as many orbs as you can. Chain them quickly
   for a combo. A hit costs 5 seconds.
 - **Daily Challenge:** one life, and the same tracks for everyone that day.
+- **Draw Mode:** draw your own track with a mouse or finger, then ride it.
+  Tools include freehand, straight lines, shape stamps and undo. Line ends snap
+  onto nearby lines, there are 3 save slots, and example tracks to start from.
+  This brings back the Animator idea of turning any drawing into a level.
 - **5 enemy types:** Chasers home in on you. Drifters fly straight across.
   Dashers aim, then charge. Splitters burst into three. Riders travel the track
   just like you.
@@ -54,9 +58,16 @@ python -m http.server 8000
 npm test
 ```
 
-This plays every level and mode headlessly with a bot. It checks that nothing
-throws, that positions stay finite, that tracks stay on the field, and that the
-Daily Challenge comes out the same every time.
+This plays every level and mode headlessly with a planning bot (`test/bot.js`)
+that plays like a competent human, reaction delay included. It checks that
+nothing throws, that positions stay finite, that tracks stay on the field, and
+that the Daily Challenge comes out the same every time. It takes about a minute
+and a half.
+
+To check the difficulty curve, run `node test/balance.js`. It prints the bot's
+win rate, lives lost and stars for each level over many seeds. Add
+`--seeds 40` for steadier numbers, list level ids or world numbers to run only
+those, or pass `--modes` for just Endless and Orb Rush.
 
 ## Layout
 
@@ -67,6 +78,7 @@ Daily Challenge comes out the same every time.
 | `src/tracks.js`  | Track shape generators (grids, roses, spirals, mazes…)       |
 | `src/render.js`  | Canvas drawing, effects, HUD                                 |
 | `src/main.js`    | Menus, scene flow, saving, the main loop                     |
+| `src/editor.js`  | Draw Mode: the track editor, save slots, example tracks      |
 | `src/input.js`   | Keyboard and touch input                                     |
 | `src/audio.js`   | Synthesized sound effects                                    |
 | `src/storage.js` | Progress saved in localStorage                               |
