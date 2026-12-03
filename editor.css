@@ -1,0 +1,160 @@
+/* Draw Mode: the title-screen button, the editor toolbars, and the tracks dialog. */
+
+/* Title screen button */
+.draw-btn {
+  display: block;
+  width: 100%;
+  margin: 2px 0 8px;
+  padding: 9px 12px;
+  font-weight: 800;
+  font-size: 17px;
+  border-color: #ff5bd6;
+  background: linear-gradient(90deg, rgba(255, 91, 214, 0.18), rgba(58, 224, 255, 0.18));
+}
+.draw-btn small { font-weight: 500; font-size: 12px; }
+
+/* The editor overlay lets pointer events through to the canvas, except on its bars. */
+#screen-edit {
+  display: block;
+  background: transparent;
+  padding: 0;
+  overflow: visible;
+  pointer-events: none;
+}
+#screen-edit.hidden { display: none; }
+
+.ed-bar {
+  position: fixed;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  align-content: center;
+  gap: 6px;
+  padding: 6px;
+  pointer-events: none;
+  z-index: 4;
+}
+.ed-bar > * { pointer-events: auto; }
+
+.ed-btn {
+  position: relative;
+  width: 56px;
+  height: 56px;
+  padding: 2px;
+  font-size: 22px;
+  line-height: 1.1;
+  background: rgba(22, 22, 52, 0.9);
+  overflow: hidden;
+}
+.ed-btn small { font-size: 10px; font-weight: 600; letter-spacing: 0.3px; margin-top: 2px; }
+.ed-btn.active { background: #2bc6e8; color: #04121c; border-color: #bff4ff; box-shadow: 0 0 14px rgba(58, 224, 255, 0.5); }
+.ed-btn.active:hover { background: #4fd8f5; }
+.ed-btn:disabled { opacity: 0.4; cursor: default; }
+.ed-goal { width: auto; min-width: 96px; font-size: 13px; font-weight: 700; padding: 2px 8px; border-color: #ffd166; white-space: normal; }
+.ed-play { width: 64px; font-weight: 800; }
+.ed-play.primary { background: linear-gradient(180deg, #2bc6e8, #1c7fd0); }
+.ed-play.dim { filter: saturate(0.4) brightness(0.8); }
+.ed-swatch {
+  display: inline-block;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--swatch, #3ae0ff);
+  box-shadow: 0 0 10px var(--swatch, #3ae0ff);
+  border: 2px solid rgba(255, 255, 255, 0.7);
+}
+/* Track-length meter along the bottom of the Play button. */
+.ed-meter {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  height: 5px;
+  width: var(--fill, 0%);
+  background: #ffd166;
+  transition: width 0.2s;
+}
+.ed-meter.ready { background: #5dff8f; }
+
+/* Wide windows: tools down the left, actions down the right of the square field. */
+@media (min-aspect-ratio: 1/1) {
+  .ed-bar { top: 0; bottom: 0; flex-direction: column; width: max(72px, calc((100vw - 100vh) / 2)); }
+  .ed-tools { left: 0; }
+  .ed-actions { right: 0; }
+  .ed-goal { width: 64px; min-width: 0; height: auto; min-height: 56px; }
+}
+/* Tall windows: tools across the top, actions across the bottom. */
+@media (max-aspect-ratio: 1/1) {
+  .ed-bar { left: 0; right: 0; height: max(64px, calc((100vh - 100vw) / 2)); }
+  .ed-tools { top: 0; }
+  .ed-actions { bottom: 0; }
+}
+@media (max-width: 420px) and (max-aspect-ratio: 1/1) {
+  .ed-bar { gap: 4px; padding: 4px; }
+  .ed-btn { width: 46px; height: 50px; font-size: 19px; }
+  .ed-btn small { font-size: 9px; }
+  .ed-goal { width: auto; min-width: 84px; font-size: 12px; }
+  .ed-play { width: 56px; }
+}
+@media (max-height: 420px) and (min-aspect-ratio: 1/1) {
+  .ed-bar { gap: 4px; padding: 4px; }
+  .ed-btn { width: 48px; height: 48px; font-size: 18px; }
+  .ed-btn small { font-size: 9px; }
+  .ed-goal { width: 48px; min-height: 48px; font-size: 10px; }
+}
+
+.ed-toast {
+  position: fixed;
+  left: 50%;
+  top: 22%;
+  transform: translate(-50%, -6px);
+  max-width: min(90vw, 420px);
+  padding: 10px 16px;
+  border-radius: 12px;
+  background: rgba(12, 12, 30, 0.95);
+  border: 1px solid #ffd166;
+  color: #fff3d0;
+  font-weight: 600;
+  text-align: center;
+  opacity: 0;
+  transition: opacity 0.2s, transform 0.2s;
+  pointer-events: none;
+  z-index: 6;
+}
+.ed-toast.show { opacity: 1; transform: translate(-50%, 0); }
+
+/* Save slots and examples */
+.ed-modal {
+  position: fixed;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+  background: rgba(3, 3, 12, 0.6);
+  pointer-events: auto;
+  z-index: 8;
+}
+.ed-panel h2 { margin-bottom: 12px; }
+.ed-panel h3 { margin-top: 14px; }
+.ed-panel .big { margin-bottom: 0; }
+.ed-slot {
+  display: grid;
+  grid-template-columns: 64px 1fr auto auto;
+  align-items: center;
+  gap: 10px;
+  margin: 8px 0;
+  text-align: left;
+}
+.ed-slot button { padding: 8px 12px; min-width: 64px; }
+.ed-slot button.warn { border-color: #ff6b81; color: #ffb3c0; }
+.ed-slot-label b { display: block; }
+.ed-slot-label small { color: #9a9ac8; font-size: 13px; }
+.ed-thumb { width: 64px; height: 64px; border-radius: 8px; border: 1px solid rgba(120, 140, 255, 0.3); display: block; }
+#ed-examples { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+.ed-example { display: flex; flex-direction: column; align-items: center; gap: 6px; padding: 8px 4px; font-weight: 700; font-size: 14px; }
+@media (max-width: 420px) {
+  .ed-slot { grid-template-columns: 52px 1fr auto auto; gap: 6px; }
+  .ed-slot .ed-thumb { width: 52px; height: 52px; }
+  .ed-slot button { min-width: 0; padding: 8px; font-size: 14px; }
+}

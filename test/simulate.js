@@ -1,9 +1,11 @@
-// Plays every level and mode headlessly with a simple bot, checking that
-// nothing throws, positions stay finite, and tracks are well formed.
-// Run with: npm test
+// Plays every level and mode headlessly with the planning bot (test/bot.js),
+// checking that nothing throws, positions stay finite, and tracks are well
+// formed. Run with: npm test. For a fuller difficulty report over many seeds,
+// run: node test/balance.js
 
 import { Game, Track, T } from "../src/engine.js";
 import { LEVELS, MODES, dailyConfig } from "../src/levels.js";
+import { Bot } from "./bot.js";
 
 const DT = 1 / 60;
 let failures = 0;
@@ -26,32 +28,16 @@ function components(track) {
   return new Set(parent.map(find)).size;
 }
 
-// Head for the nearest orb, but swerve away from any enemy that's close, and
-// jump when one is very close.
-function bot(game) {
-  const p = game.shipPos();
-  let dx = 0, dy = 0;
-  const orb = game.pickups.reduce((a, k) => (!a || Math.hypot(k.x - p.x, k.y - p.y) < Math.hypot(a.x - p.x, a.y - p.y) ? k : a), null);
-  if (orb) { const d = Math.hypot(orb.x - p.x, orb.y - p.y) || 1; dx += (orb.x - p.x) / d; dy += (orb.y - p.y) / d; }
-  let jump = false;
-  for (const e of game.enemies) {
-    const d = Math.hypot(e.x - p.x, e.y - p.y) || 1;
-    if (d < 160) { dx -= ((e.x - p.x) / d) * (200 / d); dy -= ((e.y - p.y) / d) * (200 / d); }
-    if (d < 45) jump = true;
-  }
-  if (!dx && !dy) dx = 1;
-  return { dx, dy, jump };
-}
-
 function run(cfg, label, seed = 1) {
   const game = new Game(cfg, cfg.seed ?? seed);
   const segs = game.track.segs.length;
   const comps = components(game.track);
+  const bot = new Bot({ seed });
   let t = 0;
   try {
     game.update(DT, { dx: 1, dy: 0, jump: false });
     while (!game.over && t < 150) {
-      game.update(DT, bot(game));
+      game.update(DT, bot.act(game));
       game.events.length = 0;
       t += DT;
       const p = game.shipPos();

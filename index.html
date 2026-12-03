@@ -2,11 +2,12 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>Path Rider</title>
   <meta name="description" content="Ride the lines, dodge the swarm. A neon arcade game with 30 levels, Endless, Orb Rush and a Daily Challenge.">
   <link rel="icon" href="icon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="editor.css">
 </head>
 <body>
   <canvas id="game" tabindex="0" aria-label="Path Rider game"></canvas>
@@ -26,6 +27,7 @@
         <button id="btn-rush" class="mode">Orb Rush<small id="best-rush"></small></button>
         <button id="btn-daily" class="mode">Daily<small id="best-daily"></small></button>
       </div>
+      <button id="btn-draw" class="draw-btn">✏️ Draw Mode <small>Draw your own track, then ride it</small></button>
       <div class="row">
         <button id="btn-help">How to play</button>
         <button data-mute class="icon-btn" aria-label="Mute">🔊</button>
@@ -51,10 +53,10 @@
       <div class="help-grid">
         <div>
           <h3>Ride the lines</h3>
-          <p>Your ship can only travel along the track. <kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move you the way you press. Where lines cross, you turn onto the one heading closest to that way. Hold two keys to go diagonally.</p>
-          <p><kbd>Space</kbd> jumps to a nearby line in the direction you're pressing. It recharges in a second.</p>
-          <p>On a phone or tablet: drag on the left to steer, tap <b>JUMP</b> on the right.</p>
-          <p><kbd>P</kbd> or <kbd>Esc</kbd> pauses · <kbd>R</kbd> restarts</p>
+          <p>Your ship can only travel along the track.<span class="keys-only"> <kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move you the way you press. Where lines cross, you turn onto the one heading closest to that way. Hold two keys to go diagonally.</span><span class="touch-only"> Drag in the way you want to go; where lines cross, you turn onto the one heading closest to that way.</span> Lines you can turn onto glow white.</p>
+          <p class="keys-only"><kbd>Space</kbd> jumps to a nearby line in the direction you're pressing. It recharges in a second.</p>
+          <p>On a phone or tablet: drag on the left to steer, tap <b>JUMP</b> on the right to hop to a nearby line.</p>
+          <p class="keys-only"><kbd>P</kbd> or <kbd>Esc</kbd> pauses · <kbd>R</kbd> restarts</p>
         </div>
         <div>
           <h3>Enemies</h3>
@@ -105,6 +107,35 @@
       <div class="row">
         <button id="btn-retry">Retry</button>
         <button id="btn-results-menu">Menu</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-edit" class="screen hidden" aria-label="Draw your own track">
+    <div class="ed-bar ed-tools" role="toolbar" aria-label="Drawing tools">
+      <button id="ed-back" class="ed-btn" aria-label="Back to title">←</button>
+      <button data-tool="draw" class="ed-btn" title="Draw freehand" aria-label="Draw">✏️<small>Draw</small></button>
+      <button data-tool="line" class="ed-btn" title="Straight line" aria-label="Straight line">╱<small>Line</small></button>
+      <button data-tool="circle" class="ed-btn" title="Circle stamp" aria-label="Circle stamp">◯<small>Circle</small></button>
+      <button data-tool="square" class="ed-btn" title="Square stamp" aria-label="Square stamp">▢<small>Square</small></button>
+      <button data-tool="star" class="ed-btn" title="Star stamp" aria-label="Star stamp">☆<small>Star</small></button>
+      <button id="ed-color" class="ed-btn" title="Change colour" aria-label="Change colour"><i class="ed-swatch"></i><small>Colour</small></button>
+    </div>
+    <div class="ed-bar ed-actions" role="toolbar" aria-label="Track actions">
+      <button id="ed-undo" class="ed-btn" title="Undo (Ctrl+Z)" aria-label="Undo">↶<small>Undo</small></button>
+      <button id="ed-clear" class="ed-btn" title="Clear everything" aria-label="Clear">✕<small>Clear</small></button>
+      <button id="ed-tracks" class="ed-btn" title="Save, load and examples" aria-label="My tracks">💾<small>Tracks</small></button>
+      <button id="ed-goal" class="ed-btn ed-goal" title="Tap to change the goal">Survive 30s</button>
+      <button id="ed-play" class="ed-btn ed-play primary" aria-label="Play">▶<small>Play</small><span id="ed-meter" class="ed-meter"></span></button>
+    </div>
+    <div id="ed-toast" class="ed-toast" role="status" aria-live="polite"></div>
+    <div id="ed-modal" class="ed-modal hidden">
+      <div class="panel ed-panel">
+        <h2>My Tracks</h2>
+        <div id="ed-slots"></div>
+        <h3>Examples</h3>
+        <div id="ed-examples"></div>
+        <button id="ed-tracks-close" class="big primary">Done</button>
       </div>
     </div>
   </section>

@@ -4,7 +4,7 @@
 
 const KEY = "path-rider.save.v1";
 
-const fresh = () => ({ levels: {}, endlessBest: 0, rushBest: 0, daily: {}, muted: false, seenHelp: false });
+const fresh = () => ({ levels: {}, endlessBest: 0, rushBest: 0, daily: {}, muted: false, seenHelp: false, drawings: [] });
 
 export function loadSave() {
   try {

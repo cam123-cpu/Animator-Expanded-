@@ -7,6 +7,7 @@ import { poll, onInput, setInputActive, attachTouch } from "./input.js";
 import { sfx, unlockAudio, setMuted, isMuted } from "./audio.js";
 import { loadSave, writeSave } from "./storage.js";
 import { randomTrack } from "./tracks.js";
+import { Editor } from "./editor.js";
 
 const $ = (sel) => document.querySelector(sel);
 const canvas = $("#game");
@@ -16,7 +17,7 @@ attachTouch(canvas);
 const save = loadSave();
 setMuted(save.muted);
 
-let scene = "menu"; // "menu" or "play"
+let scene = "menu"; // "menu", "play" or "edit" (Draw Mode)
 let game = null;
 let current = null; // what's being played: { kind: "campaign", index } | { kind: "endless" | "rush" | "daily" }
 let paused = false;
@@ -40,6 +41,25 @@ function makeDemo() {
 }
 let demo = makeDemo();
 demo.spawnTimer = Infinity;
+
+// Draw Mode's editor. It draws itself on the canvas while scene is "edit".
+const editor = new Editor({
+  canvas,
+  renderer,
+  save,
+  persist: () => writeSave(save),
+  click: () => sfx.click(),
+  isActive: () => scene === "edit",
+  onPlay: (cfg) => start({ kind: "custom", cfg }),
+  onBack: showTitle,
+});
+
+function showEditor() {
+  scene = "edit";
+  setInputActive(false);
+  editor.open();
+  show("screen-edit");
+}
 
 // ── Screens ───────────────────────────────────────────────────────────────────
 
@@ -131,6 +151,7 @@ const starString = (n) => "★".repeat(n) + "☆".repeat(3 - n);
 function configFor(desc) {
   if (desc.kind === "campaign") return LEVELS[desc.index];
   if (desc.kind === "daily") return dailyConfig();
+  if (desc.kind === "custom") return desc.cfg;
   return MODES[desc.kind];
 }
 
@@ -165,6 +186,7 @@ function resume() {
 
 function quitToMenu() {
   if (current && current.kind === "campaign") showLevels(LEVELS[current.index].world);
+  else if (current && current.kind === "custom") showEditor();
   else showTitle();
 }
 
@@ -203,6 +225,9 @@ function showResults() {
     best = rec.best;
     $("#results-stars").textContent = won ? starString(game.stars) : "";
     $("#results-stars").title = "★ clear   ★ lose at most one life   ★ flawless";
+  } else if (current.kind === "custom") {
+    title = game.status === "won" ? "You did it!" : game.status === "lost" ? "Try again" : "Game over";
+    $("#results-stars").textContent = "";
   } else {
     title = current.kind === "rush" ? "Time's up!" : "Game over";
     $("#results-stars").textContent = "";
@@ -229,7 +254,7 @@ function showResults() {
   lines.push(bits.join(" · "));
 
   $("#results-title").textContent = title;
-  $("#results-title").className = game.status === "lost" ? "lost" : "won";
+  $("#results-title").className = game.status === "lost" ? "lost" : game.status === "over" ? "over" : "won";
   $("#results-score").textContent = score;
   $("#results-best").textContent = isRecord ? "★ New best! ★" : best !== null ? `Best ${best}` : "";
   $("#results-best").classList.toggle("record", isRecord);
@@ -238,6 +263,7 @@ function showResults() {
   const next = current.kind === "campaign" && game.status === "won" && current.index + 1 < LEVELS.length;
   $("#btn-next").classList.toggle("hidden", !next);
   $("#btn-retry").textContent = current.kind === "campaign" && game.status === "won" ? "Replay" : "Retry";
+  $("#btn-results-menu").textContent = current.kind === "custom" ? "Edit track" : "Menu";
   if (current.kind === "campaign" && game.status === "won" && current.index + 1 === LEVELS.length) {
     $("#results-lines").innerHTML += `<div class="finale">You beat the campaign! Try Endless and the Daily Challenge.</div>`;
   }
@@ -264,6 +290,7 @@ on("#btn-campaign", () => {
 on("#btn-endless", () => start({ kind: "endless" }));
 on("#btn-rush", () => start({ kind: "rush" }));
 on("#btn-daily", () => start({ kind: "daily" }));
+on("#btn-draw", showEditor);
 on("#btn-help", () => show("screen-help"));
 on("#btn-help-back", () => {
   save.seenHelp = true;
@@ -284,8 +311,9 @@ updateMuteButtons();
 // Keep the in-game buttons in the field's top-right corner.
 function placeHud() {
   const hb = $("#hud-buttons");
-  hb.style.top = `${renderer.fy + 8}px`;
-  hb.style.right = `${renderer.W - renderer.fx - renderer.F + 8}px`;
+  // The renderer decides where they fit clear of the HUD (see layoutHud).
+  hb.style.top = `${renderer.hudButtons.top}px`;
+  hb.style.right = `${renderer.hudButtons.right}px`;
 }
 window.addEventListener("resize", placeHud);
 placeHud();
@@ -312,6 +340,8 @@ function frame(now) {
     }
     if (!paused) renderer.stepEffects(dt);
     renderer.draw(game, { showTouch: !resultsShown });
+  } else if (scene === "edit") {
+    editor.draw(now);
   } else {
     const t = now / 1000;
     demo.update(dt, { dx: Math.cos(t * 0.37) + 0.4 * Math.sin(t * 1.3), dy: Math.sin(t * 0.29), jump: Math.random() < 0.004 });

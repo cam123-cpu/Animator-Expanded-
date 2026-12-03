@@ -158,7 +158,8 @@ export class Game {
     this.lives = cfg.lives ?? 3;
     this.maxLives = this.lives;
     this.livesLost = 0;
-    const start = this.track.nearest(0, 0) || { seg: 0, s: 0 };
+    const [sx, sy] = cfg.start || [0, 0]; // start on the track nearest this point
+    const start = this.track.nearest(sx, sy) || { seg: 0, s: 0 };
     this.seg = start.seg;
     this.s = start.s;
     this.facing = 1;
@@ -241,9 +242,23 @@ export class Game {
       if (s > T.END_EPSILON) out.push({ seg, s, dir: -1, ux: -g.ux, uy: -g.uy });
     };
     add(this.seg, this.s);
-    if (this.switchCooldown === 0) {
+    // Balance fix: at the very end of its segment the ship may always carry on
+    // onto a segment that starts right there, even during the switch cooldown.
+    // Curves are made of many short segments, and without this the cooldown
+    // set by each hop stalled the ship at every joint, so it crawled along
+    // curves at a fraction of its speed.
+    const g = this.track.segs[this.seg];
+    const atEnd = this.s <= T.END_EPSILON || this.s >= g.len - T.END_EPSILON;
+    if (this.switchCooldown === 0 || atEnd) {
       const p = this.shipPos();
-      for (const i of this.switchCandidates()) add(i, this.track.closest(i, p.x, p.y).s);
+      for (const i of this.switchCandidates()) {
+        const c = this.track.closest(i, p.x, p.y);
+        if (this.switchCooldown > 0) {
+          const h = this.track.segs[i];
+          if (c.dist > 1 || (c.s > T.END_EPSILON && c.s < h.len - T.END_EPSILON)) continue;
+        }
+        add(i, c.s);
+      }
     }
     return out;
   }
