@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+  <title>Path Rider</title>
+  <meta name="description" content="Ride the lines, dodge the swarm. A neon arcade game with 30 levels, Endless, Orb Rush and a Daily Challenge.">
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <canvas id="game" tabindex="0" aria-label="Path Rider game"></canvas>
+
+  <div id="hud-buttons" class="hidden">
+    <button data-mute class="icon-btn" aria-label="Mute">🔊</button>
+    <button id="btn-pause" class="icon-btn" aria-label="Pause">❚❚</button>
+  </div>
+
+  <section id="screen-title" class="screen hidden">
+    <div class="panel title-panel">
+      <h1 class="logo">PATH<span>RIDER</span></h1>
+      <p class="tagline">Ride the lines. Dodge the swarm.</p>
+      <button id="btn-campaign" class="big primary">Campaign <small id="title-stars"></small></button>
+      <div class="mode-row">
+        <button id="btn-endless" class="mode">Endless<small id="best-endless"></small></button>
+        <button id="btn-rush" class="mode">Orb Rush<small id="best-rush"></small></button>
+        <button id="btn-daily" class="mode">Daily<small id="best-daily"></small></button>
+      </div>
+      <div class="row">
+        <button id="btn-help">How to play</button>
+        <button data-mute class="icon-btn" aria-label="Mute">🔊</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-levels" class="screen hidden">
+    <div class="panel wide">
+      <div class="levels-head">
+        <button id="btn-levels-back" aria-label="Back">←</button>
+        <div id="world-tabs"></div>
+      </div>
+      <h2 id="world-name"></h2>
+      <p id="world-blurb" class="muted"></p>
+      <div id="level-grid"></div>
+    </div>
+  </section>
+
+  <section id="screen-help" class="screen hidden">
+    <div class="panel wide help">
+      <h2>How to play</h2>
+      <div class="help-grid">
+        <div>
+          <h3>Ride the lines</h3>
+          <p>Your ship can only travel along the track. <kbd>←</kbd><kbd>↑</kbd><kbd>→</kbd><kbd>↓</kbd> or <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move you the way you press. Where lines cross, you turn onto the one heading closest to that way. Hold two keys to go diagonally.</p>
+          <p><kbd>Space</kbd> jumps to a nearby line in the direction you're pressing. It recharges in a second.</p>
+          <p>On a phone or tablet: drag on the left to steer, tap <b>JUMP</b> on the right.</p>
+          <p><kbd>P</kbd> or <kbd>Esc</kbd> pauses · <kbd>R</kbd> restarts</p>
+        </div>
+        <div>
+          <h3>Enemies</h3>
+          <ul class="legend">
+            <li><i class="e chaser"></i><b>Chaser</b> follows you everywhere</li>
+            <li><i class="e drifter"></i><b>Drifter</b> flies straight across</li>
+            <li><i class="e dasher"></i><b>Dasher</b> aims, then charges</li>
+            <li><i class="e splitter"></i><b>Splitter</b> bursts into three</li>
+            <li><i class="e rider"></i><b>Rider</b> travels the lines like you</li>
+          </ul>
+          <h3>Pickups</h3>
+          <ul class="legend">
+            <li><i class="p orb"></i><b>Orb</b> points. Chain them for a combo</li>
+            <li><i class="p shield"></i><b>Shield</b> blocks one hit</li>
+            <li><i class="p slow"></i><b>Slow-mo</b> slows every enemy</li>
+            <li><i class="p bomb"></i><b>Bomb</b> clears the screen</li>
+            <li><i class="p boost"></i><b>Boost</b> speeds you up</li>
+          </ul>
+        </div>
+      </div>
+      <p class="muted">Campaign stars: ★ clear the level · ★ lose at most one life · ★ no hits at all</p>
+      <button id="btn-help-back" class="big primary">Let's ride</button>
+    </div>
+  </section>
+
+  <section id="screen-pause" class="screen hidden">
+    <div class="panel">
+      <h2>Paused</h2>
+      <p id="pause-title"></p>
+      <p id="pause-goal" class="muted"></p>
+      <button id="btn-resume" class="big primary">Resume</button>
+      <div class="row">
+        <button id="btn-restart">Restart</button>
+        <button id="btn-quit">Quit</button>
+        <button data-mute class="icon-btn" aria-label="Mute">🔊</button>
+      </div>
+    </div>
+  </section>
+
+  <section id="screen-results" class="screen hidden">
+    <div class="panel">
+      <h2 id="results-title"></h2>
+      <div id="results-stars"></div>
+      <div id="results-score" class="score"></div>
+      <div id="results-best"></div>
+      <div id="results-lines" class="muted"></div>
+      <button id="btn-next" class="big primary">Next level</button>
+      <div class="row">
+        <button id="btn-retry">Retry</button>
+        <button id="btn-results-menu">Menu</button>
+      </div>
+    </div>
+  </section>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>

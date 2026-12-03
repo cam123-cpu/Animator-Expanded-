@@ -1,0 +1,11 @@
+{
+  "name": "path-rider",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Ride the lines, dodge the swarm. A neon HTML5 arcade game.",
+  "scripts": {
+    "test": "node test/simulate.js",
+    "start": "npx --yes serve -l 8000 ."
+  }
+}
