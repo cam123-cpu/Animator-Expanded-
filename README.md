@@ -2,6 +2,8 @@
 
 **Ride the lines. Dodge the swarm.**
 
+▶ **[Play it here](https://cam123-cpu.github.io/Animator-Expanded-/)**
+
 Path Rider is a neon arcade game. Your ship can only travel along the lines of a
 track. Steer through crossings, jump between lines, grab orbs, and stay away from
 the enemies that hunt you.
